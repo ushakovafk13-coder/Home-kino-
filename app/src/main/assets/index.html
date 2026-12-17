@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Kino</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101319;color:#f5f6f8;font:16px Arial,sans-serif}
+header{padding:26px 5vw;background:#191f29;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:28px;letter-spacing:1px}.tag{color:#9ba7b8}
+main{padding:28px 5vw}.hero{padding:28px;border-radius:18px;background:linear-gradient(120deg,#26384a,#17202b);margin-bottom:24px}
+h2{margin:0 0 12px}.muted{color:#aeb8c5;line-height:1.5}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+input,button{border:0;border-radius:10px;padding:14px;font-size:16px}input{background:#252d38;color:white;min-width:240px;flex:1}
+button{background:#d5a84c;color:#171717;font-weight:bold}
+.card{padding:20px;border:1px solid #303a47;border-radius:14px;margin-top:18px}
+</style></head><body>
+<header><h1>HOME KINO</h1><span class="tag">Домашний кинотеатр</span></header>
+<main><section class="hero"><h2>Ваше кино — в одном месте</h2>
+<p class="muted">Стартовая версия приложения. Подключение каталога фильмов и поиска раздач будет добавлено следующим этапом.</p>
+<div class="row"><input id="q" placeholder="Название фильма"><button onclick="search()">Найти</button></div>
+</section><section class="card"><h2 id="status">Приложение запущено</h2><p class="muted" id="result">Следующий этап — API каталога и подключение TorrServer.</p></section></main>
+<script>function search(){const q=document.getElementById('q').value.trim();document.getElementById('status').textContent=q?'Поиск пока не подключён':'Введите название';document.getElementById('result').textContent=q?'Для поиска потребуется настроить источник каталога и индексатор раздач.':''}</script>
+</body></html>
