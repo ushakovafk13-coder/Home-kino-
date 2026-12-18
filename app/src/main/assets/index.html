@@ -1,21 +1,72 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Home Kino</title>
+<meta name="theme-color" content="#10131a"><title>Home Kino</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101319;color:#f5f6f8;font:16px Arial,sans-serif}
-header{padding:26px 5vw;background:#191f29;display:flex;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:28px;letter-spacing:1px}.tag{color:#9ba7b8}
-main{padding:28px 5vw}.hero{padding:28px;border-radius:18px;background:linear-gradient(120deg,#26384a,#17202b);margin-bottom:24px}
-h2{margin:0 0 12px}.muted{color:#aeb8c5;line-height:1.5}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-input,button{border:0;border-radius:10px;padding:14px;font-size:16px}input{background:#252d38;color:white;min-width:240px;flex:1}
-button{background:#d5a84c;color:#171717;font-weight:bold}
-.card{padding:20px;border:1px solid #303a47;border-radius:14px;margin-top:18px}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d1118;color:#f4f5f7;font:15px system-ui,Arial,sans-serif}
+header{height:68px;padding:0 5vw;background:#151b25;border-bottom:1px solid #283140;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3}
+.brand{font-size:22px;font-weight:800;letter-spacing:1.5px}.brand span{color:#d7ad5c}.sub{color:#8793a5;font-size:12px}
+nav{display:flex;gap:8px}nav button,.secondary{background:#242d3a;color:#dce2eb}button{border:0;border-radius:10px;padding:12px 16px;background:#d7ad5c;color:#17191d;font-weight:700;font-size:14px}
+button:disabled{opacity:.5}main{max-width:1200px;margin:auto;padding:28px 5vw 60px}.hero{padding:26px;border:1px solid #344151;border-radius:18px;background:linear-gradient(120deg,#26384a,#151e2a);margin-bottom:22px}
+h1{font-size:27px;margin:0 0 8px}h2{font-size:19px;margin:0 0 14px}.muted{color:#9ba8b9;line-height:1.5}.search{display:flex;gap:10px;margin-top:20px}
+input{width:100%;min-width:0;background:#202936;border:1px solid #354253;border-radius:10px;padding:14px;color:#fff;font-size:15px;outline:none}input:focus{border-color:#d7ad5c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}.movie{background:#171e28;border:1px solid #2c3745;border-radius:13px;overflow:hidden}.poster{width:100%;aspect-ratio:2/3;object-fit:cover;background:#242d39}.moviebody{padding:11px}.movie h3{font-size:14px;margin:0 0 6px;line-height:1.35}.year{font-size:12px;color:#9ba8b9}.movie button{width:100%;margin-top:10px;padding:10px}
+.panel{background:#151c26;border:1px solid #2d3846;border-radius:14px;padding:20px;margin:16px 0}.field{margin:14px 0}.field label{display:block;color:#b8c2d0;font-size:13px;margin-bottom:7px}.hint{font-size:12px;color:#8491a3;margin-top:6px}.status{padding:12px 14px;border-radius:10px;background:#1b2732;color:#aebdcb;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.release{padding:14px 0;border-bottom:1px solid #2c3745}.release:last-child{border:0}.release strong{display:block;line-height:1.4;margin-bottom:8px}.release small{color:#98a5b5}.release button{margin-top:9px}.hidden{display:none!important}.empty{padding:28px;text-align:center;color:#8f9cad}
+@media(max-width:600px){header{padding:0 16px}.sub{display:none}main{padding:18px 16px}.hero{padding:20px}.search{flex-direction:column}.search button{width:100%}}
 </style></head><body>
-<header><h1>HOME KINO</h1><span class="tag">Домашний кинотеатр</span></header>
-<main><section class="hero"><h2>Ваше кино — в одном месте</h2>
-<p class="muted">Стартовая версия приложения. Подключение каталога фильмов и поиска раздач будет добавлено следующим этапом.</p>
-<div class="row"><input id="q" placeholder="Название фильма"><button onclick="search()">Найти</button></div>
-</section><section class="card"><h2 id="status">Приложение запущено</h2><p class="muted" id="result">Следующий этап — API каталога и подключение TorrServer.</p></section></main>
-<script>function search(){const q=document.getElementById('q').value.trim();document.getElementById('status').textContent=q?'Поиск пока не подключён':'Введите название';document.getElementById('result').textContent=q?'Для поиска потребуется настроить источник каталога и индексатор раздач.':''}</script>
-</body></html>
+<header><div><div class="brand">HOME <span>KINO</span></div><div class="sub">Домашний кинотеатр</div></div><nav><button class="secondary" onclick="showPage('home')">Кино</button><button class="secondary" onclick="showPage('settings')">Настройки</button></nav></header>
+<main>
+<section id="home">
+<div class="hero"><h1>Найди, что посмотреть</h1><div class="muted">Каталог фильмов и поиск доступных раздач.</div>
+<div class="search"><input id="query" placeholder="Название фильма" onkeydown="if(event.key==='Enter')searchMovies()"><button onclick="searchMovies()">Найти фильм</button></div></div>
+<div id="notice" class="status">Для начала укажи ключ TMDB в настройках. Адрес индексатора нужен для поиска раздач.</div>
+<div id="movies" class="grid"></div>
+<div id="releasesPanel" class="panel hidden"><h2 id="releaseTitle">Раздачи</h2><div id="releases"></div></div>
+</section>
+<section id="settings" class="hidden">
+<h1>Подключения</h1><p class="muted">Параметры сохраняются на этом телефоне.</p>
+<div class="panel">
+<h2>Каталог фильмов — TMDB</h2>
+<div class="field"><label>API key (v3 auth)</label><input id="tmdbKey" placeholder="Вставь API-ключ TMDB"></div>
+<div class="hint">Ключ можно получить в настройках аккаунта TMDB → API. Без него каталог не сможет загружать фильмы и постеры.</div>
+</div>
+<div class="panel">
+<h2>Поиск раздач — Torznab</h2>
+<div class="field"><label>URL Torznab</label><input id="torznabUrl" placeholder="http://192.168.1.10:9696/1/api"></div>
+<div class="field"><label>API key индексатора (если требуется)</label><input id="indexerKey" placeholder="API key"></div>
+<div class="hint">Подходит Torznab-совместимый адрес Jackett или Prowlarr. Телефон и сервер индексатора должны быть доступны в одной сети либо через VPN.</div>
+</div>
+<div class="panel">
+<h2>Воспроизведение — TorrServer</h2>
+<div class="field"><label>Адрес TorrServer</label><input id="torrServer" placeholder="http://192.168.1.10:8090"></div>
+<div class="hint">Подключение плеера добавим следующим этапом; пока адрес сохраняется для настройки.</div>
+</div>
+<button onclick="saveSettings()">Сохранить настройки</button> <button class="secondary" onclick="testIndexer()">Проверить индексатор</button>
+<div id="settingsStatus" class="status">Настройки ещё не проверялись.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function cfg(){return {tmdbKey:localStorage.tmdbKey||'',torznabUrl:localStorage.torznabUrl||'',indexerKey:localStorage.indexerKey||'',torrServer:localStorage.torrServer||''}}
+function loadSettings(){const c=cfg();Object.keys(c).forEach(k=>$(k).value=c[k])}
+function saveSettings(){['tmdbKey','torznabUrl','indexerKey','torrServer'].forEach(k=>localStorage[k]=$(k).value.trim());$('settingsStatus').textContent='Настройки сохранены на этом устройстве.';$('notice').textContent='Настройки сохранены. Можно искать фильмы.'}
+function showPage(p){$('home').classList.toggle('hidden',p!=='home');$('settings').classList.toggle('hidden',p!=='settings');if(p==='settings')loadSettings()}
+function nativeGet(url){if(!window.AndroidBridge)return Promise.reject(new Error('Нет сетевого модуля приложения'));return Promise.resolve().then(()=>{const s=AndroidBridge.get(url);let j;try{j=JSON.parse(s)}catch(e){throw new Error('Некорректный ответ сервера')}if(j.error)throw new Error(j.error);return j.body})}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function searchMovies(){const q=$('query').value.trim(),key=cfg().tmdbKey;if(!q)return;if(!key){$('notice').textContent='Сначала добавь TMDB API key в настройках.';return}
+$('notice').textContent='Ищем фильмы…';$('movies').innerHTML='';$('releasesPanel').classList.add('hidden');
+try{const u='https://api.themoviedb.org/3/search/movie?api_key='+encodeURIComponent(key)+'&language=ru-RU&query='+encodeURIComponent(q);
+const d=JSON.parse(await nativeGet(u));const items=d.results||[];if(!items.length){$('notice').textContent='Ничего не найдено.';return}
+$('notice').textContent='Найдено фильмов: '+items.length;
+$('movies').innerHTML=items.map(m=>{const poster=m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:'';const title=esc(m.title||m.original_title);return '<article class="movie"><img class="poster" src="'+poster+'" onerror="this.style.visibility=\'hidden\'"><div class="moviebody"><h3>'+title+'</h3><div class="year">'+esc((m.release_date||'').slice(0,4))+'</div><button onclick="searchReleases('+JSON.stringify(String(m.title||m.original_title)).replace(/</g,'\\u003c')+')">Найти раздачи</button></div></article>'}).join('');
+}catch(e){$('notice').textContent='Ошибка каталога: '+e.message}}
+async function searchReleases(title){const c=cfg();if(!c.torznabUrl){$('notice').textContent='Укажи Torznab URL в настройках.';showPage('settings');return}
+$('releasesPanel').classList.remove('hidden');$('releaseTitle').textContent='Раздачи: '+title;$('releases').textContent='Ищем…';
+try{let base=c.torznabUrl.trim().replace(/\/$/,'');let u=base+(base.includes('?')?'&':'?')+'t=search&q='+encodeURIComponent(title);if(c.indexerKey)u+='&apikey='+encodeURIComponent(c.indexerKey);
+const xml=await nativeGet(u);const doc=new DOMParser().parseFromString(xml,'text/xml');if(doc.querySelector('parsererror'))throw new Error('Индексатор вернул не XML Torznab');const items=[...doc.querySelectorAll('item')];if(!items.length){$('releases').textContent='Раздач не найдено.';return}
+$('releases').innerHTML=items.slice(0,30).map((it,i)=>{const attrs=[...it.querySelectorAll('attr')];const magnet=attrs.find(a=>a.getAttribute('name')==='magneturl')?.getAttribute('value')||it.querySelector('enclosure')?.getAttribute('url')||'';const title=it.querySelector('title')?.textContent||'Раздача';const size=attrs.find(a=>a.getAttribute('name')==='size')?.getAttribute('value');return '<div class="release"><strong>'+esc(title)+'</strong><small>'+(size?esc((Number(size)/1073741824).toFixed(2)+' ГБ'):'')+'</small><br>'+(magnet.startsWith('magnet:')?'<button onclick="copyMagnet('+JSON.stringify(magnet).replace(/</g,'\\u003c')+')">Скопировать magnet-ссылку</button>':'<small>Magnet-ссылка не предоставлена индексатором</small>')+'</div>'}).join('');
+}catch(e){$('releases').textContent='Ошибка поиска: '+e.message}}
+function copyMagnet(m){if(window.AndroidBridge)AndroidBridge.copy(m);$('notice').textContent='Magnet-ссылка скопирована.'}
+async function testIndexer(){saveSettings();const c=cfg();if(!c.torznabUrl){$('settingsStatus').textContent='Сначала укажи Torznab URL.';return}try{let u=c.torznabUrl.replace(/\/$/,'')+(c.torznabUrl.includes('?')?'&':'?')+'t=caps';if(c.indexerKey)u+='&apikey='+encodeURIComponent(c.indexerKey);await nativeGet(u);$('settingsStatus').textContent='Индексатор отвечает. Настройка соединения выглядит рабочей.'}catch(e){$('settingsStatus').textContent='Не удалось подключиться: '+e.message}}
+loadSettings();
+</script></body></html>
